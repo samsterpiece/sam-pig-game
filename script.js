@@ -28,6 +28,7 @@ const btnHold = document.querySelector(".hold");
 const btnRoll = document.querySelector(".roll");
 const winMessage = document.querySelector(".winnerText");
 
+let pendingRoll;
 let scores, currentScore, activePlayer, playing, diceSideNumber;
 //Selects all the dice images
 let dice = document.querySelectorAll("img");
@@ -49,6 +50,10 @@ const setLifetimeScore = function (player, currentScore, currentLifetimeScore) {
 
 //Initializing conditions for game
 const init = function () {
+  clearTimeout(pendingRoll);
+  pendingRoll = undefined;
+  dice.forEach((die) => die.classList.remove("shake"));
+  btnHold.disabled = false;
   snakeEye.classList.add("hidden");
   winMessage.classList.add("hidden");
 
@@ -88,15 +93,16 @@ const switchPlayer = function () {
 //Otherwise, continue roll and add to current score, and lifetime score, until one hits 0.
 //if both die's are one, player scores nothing, total score goes to 0, turn ends
 btnRoll.addEventListener("click", function roll() {
-  if (playing) {
+  if (playing && pendingRoll === undefined) {
     //Adding effect to dice shake
     dice.forEach(function (die) {
       die.classList.add("shake");
     });
 
     //Dice shakes for some time before stopping
-    setTimeout(
+    pendingRoll = setTimeout(
       function () {
+        pendingRoll = undefined;
         dice.forEach(function (die) {
           die.classList.remove("shake");
         });
@@ -156,7 +162,7 @@ btnRoll.addEventListener("click", function roll() {
 });
 
 btnHold.addEventListener("click", function () {
-  if (playing) {
+  if (playing && pendingRoll === undefined) {
     // 1. Add current score to active player's score
     scores[activePlayer] += currentScore;
 
